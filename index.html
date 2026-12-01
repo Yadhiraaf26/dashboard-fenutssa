@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    background: #fffbeb;
+    color: #2b1212;
+  }
+  .topbar {
+    background: #7f1d1d;
+    color: #fef08a;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 4px solid #facc15;
+  }
+  .topbar-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .badge-doc {
+    background: #facc15;
+    color: #7f1d1d;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+  }
+  select, input {
+    background: #fffdf5;
+    color: #450a0a;
+    border: 1px solid #eab308;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  input { min-width: 210px; }
+  .btn-clear {
+    background: #facc15;
+    color: #7f1d1d;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-clear:hover { background: #fde047; }
+  .banner-strip {
+    background: linear-gradient(90deg, #991b1b 0%, #dc2626 55%, #eab308 100%);
+    color: #fff;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.35fr;
+    gap: 16px;
+    padding: 16px;
+  }
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .left-panel {
+    background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 100%);
+    color: #fef9c3;
+    border-radius: 10px;
+    padding: 16px;
+    border: 2px solid #facc15;
+    box-shadow: 0 3px 10px rgba(127, 29, 29, 0.14);
+  }
+  .pill-tag {
+    display: inline-block;
+    background: #facc15;
+    color: #7f1d1d;
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  #peru-map {
+    height: 360px;
+    width: 100%;
+    border-radius: 8px;
+    background: #fef3c7;
+    margin-top: 8px;
+    border: 2px solid #fde047;
+  }
+  .legend-box {
+    margin-top: 10px;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(69, 10, 10, 0.45);
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: #fef08a;
+    font-weight: 600;
+  }
+  .right-panel {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 18px;
+    border: 1px solid #fde68a;
+    box-shadow: 0 3px 10px rgba(185, 28, 28, 0.08);
+  }
+  .doc-kicker {
+    color: #dc2626;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .doc-title {
+    font-size: 28px;
+    font-weight: 900;
+    color: #7f1d1d;
+    margin: 4px 0 6px 0;
+    line-height: 1.1;
+  }
+  .summary-card {
+    background: #fefce8;
+    border-left: 5px solid #dc2626;
+    border-top: 1px solid #fde047;
+    border-right: 1px solid #fde047;
+    border-bottom: 1px solid #fde047;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0 16px 0;
+  }
+  .summary-card ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.48;
+    color: #2b1212;
+  }
+  .summary-card li { margin-bottom: 6px; }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 750px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi-card {
+    background: #fffdf5;
+    border: 1px solid #fde047;
+    border-top-width: 4px;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .kpi-val { font-size: 19px; font-weight: 900; }
+  .kpi-lbl { font-size: 10px; font-weight: 800; color: #5c2b29; margin-top: 3px; }
+  .section-box {
+    margin: 0 16px 16px 16px;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid #fde68a;
+    box-shadow: 0 3px 10px rgba(185, 28, 28, 0.08);
+  }
+  .section-title {
+    margin: 0 0 12px 0;
+    color: #7f1d1d;
+    font-size: 17px;
+    font-weight: 800;
+    border-bottom: 2px solid #facc15;
+    padding-bottom: 6px;
+  }
+  .event-item {
+    border: 1px solid #fed7aa;
+    border-left: 5px solid #dc2626;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    background: #fffdf5;
+  }
+  .event-meta {
+    font-size: 12px;
+    font-weight: 800;
+    color: #991b1b;
+    margin-bottom: 4px;
+  }
+  .event-desc { font-size: 13px; color: #2b1212; line-height: 1.42; }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 0 16px 20px 16px;
+  }
+  @media (max-width: 900px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .mini-card {
+    background: #fffdf5;
+    border: 1px solid #fde047;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .pill-alto { background: #dc2626; color: #fff; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 800; }
+  .pill-medio { background: #eab308; color: #450a0a; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 800; }
+  .pill-bajo { background: #fef08a; color: #7f1d1d; border: 1px solid #eab308; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="badge-doc">FENUTSSA · AEP 2020–2025</span>
+    <select id="sel-seccion">
+      <option value="ALL">Ir a sección (Todas)</option>
+      <option value="Eventos AEP">Eventos de Protesta (AEP)</option>
+      <option value="Estrategia 2026–2027">Estrategia y Cronograma 2026–2027</option>
+    </select>
+    <input id="txt-buscar" type="text" placeholder="Buscar caso, demanda, actor..." />
+    <select id="sel-region">
+      <option value="ALL">Región (Todas)</option>
+      <option value="Nacional">Nacional</option>
+      <option value="Lima">Lima</option>
+      <option value="Piura">Piura</option>
+      <option value="Lambayeque">Lambayeque</option>
+      <option value="Cajamarca">Cajamarca</option>
+    </select>
+    <button class="btn-clear" onclick="limpiarFiltros()">LIMPIAR</button>
+  </div>
+  <div id="contador-casos" style="font-size:12px; font-weight:800;">Mostrando 9 registros</div>
+</div>
+
+<div class="banner-strip">
+  ACCIÓN COLECTIVA, EVENTOS DE PROTESTA E INCIDENCIA POLÍTICA · LEMA: "CUIDAR A QUIENES NOS CUIDAN"
+</div>
+
+<div class="main-grid">
+  <div class="left-panel">
+    <div class="pill-tag">COBERTURA TERRITORIAL REGISTRADA</div>
+    <div style="font-size:13px; margin-bottom:6px;">
+      Pasa el cursor sobre las regiones resaltadas o haz clic para filtrar registros.
+    </div>
+    <div id="peru-map"></div>
+    <div class="legend-box">
+      <span>Menor mención</span>
+      <span style="color:#facc15; font-size:13px;">■ □ □ □ ■</span>
+      <span>Mayor mención / conflictividad</span>
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="doc-kicker">UNMSM · FACULTAD DE DERECHO Y CIENCIA POLÍTICA</div>
+    <div class="doc-title">FENUTSSA: PROTESTA E INCIDENCIA</div>
+    <div style="font-size:13px; color:#5c2b29; margin-bottom:10px;">
+      Federación Nacional Unificada de Trabajadores del Sector Salud · Periodo 2020–2025 y estrategia 2026–2027
+    </div>
+
+    <div class="summary-card">
+      <ul id="lista-resumen"></ul>
+    </div>
+
+    <div class="kpi-row" id="kpi-container"></div>
+  </div>
+</div>
+
+<div class="section-box">
+  <div class="section-title">Registro filtrable de eventos de protesta (2020–2025) y estrategia (2026–2027)</div>
+  <div id="lista-eventos"></div>
+</div>
+
+<div class="two-col">
+  <div class="section-box" style="margin:0;">
+    <div class="section-title">Mapa de actores clave</div>
+    <div id="lista-actores"></div>
+    <p style="font-size:11px; color:#5c2b29; margin:10px 0 0 0; line-height:1.4;">
+      <strong>Nota del documento:</strong> Basado en la Tabla 1 (diagnóstico). En la estrategia de incidencia (sección 5.c, audiencia primaria) también se articulan los <strong>Gobiernos Regionales, DIRESA/GERESA y DIRIS</strong> (CAFAE, bonificaciones, uniformes y actas descentralizadas) y el <strong>Congreso</strong> (Comisión Bicameral de Presupuesto y comisiones de Salud y Trabajo).
+    </p>
+  </div>
+  <div class="section-box" style="margin:0;">
+    <div class="section-title">Riesgos y estrategias de mitigación</div>
+    <div id="lista-riesgos"></div>
+  </div>
+</div>
+
+<script>
+  const DATA = {"kpis": [{"valor": "8", "etiqueta": "EVENTOS AEP (2020–2025)", "color": "#b91c1c"}, {"valor": "S/ 266,506 M", "etiqueta": "PRESUPUESTO PÚBLICO 2027", "color": "#d97706"}, {"valor": "20% – 30%", "etiqueta": "META NOMBRAMIENTO ANUAL", "color": "#991b1b"}, {"valor": "9.8%", "etiqueta": "MÉDICOS ZONA RURAL (OCDE)", "color": "#b45309"}], "resumen": ["Periodo analizado (2020–2025): dinámicas de acción colectiva, repertorios de protesta y estrategias de incidencia de FENUTSSA ante MINSA, MEF, SERVIR y Congreso.", "Demandas centrales: nombramiento progresivo del personal CAS y locadores (meta anual 20%–30%), nueva escala remunerativa, ascenso automático, presupuesto en salud y pago oportuno de CAFAE, bonificaciones y uniformes.", "Marco normativo y coyuntura: Ley N.° 31188, mesas de diálogo (RR.SS. N.° 204-2025 y N.° 011-2026) y Ley de Presupuesto 2027 (+5 000 plazas de salud mediante concurso público y restricción a nuevos CAS/locación para labores permanentes).", "Presencia territorial registrada: Lima Metropolitana, Lambayeque, Piura, Cajamarca, Áncash, Cusco, Puno, Amazonas y San Martín, con 5 macrorregiones (Norte, Nororiente, Lima, Centro y Sur)."], "regiones_mencionadas": {"LIMA": {"nivel": 3, "nota": "Movilizaciones frente al MINSA/MEF/Congreso, FERLIMA, sedes centrales y DIRIS."}, "PIURA": {"nivel": 3, "nota": "Huelga regional indefinida y plantones (agosto 2023) ante GORE y DIRESA Piura; actas descentralizadas."}, "LAMBAYEQUE": {"nivel": 2, "nota": "Participación en movilizaciones/paro (febrero 2023) y registros de conflictividad laboral."}, "CAJAMARCA": {"nivel": 2, "nota": "Movilizaciones y bases locales/provinciales (ej. Cutervo) ante GORE y redes asistenciales."}, "ANCASH": {"nivel": 2, "nota": "Registro de conflictividad territorial y articulación macrorregional."}, "CUSCO": {"nivel": 2, "nota": "Conflictividad laboral registrada en reportes de conflictos sociales."}, "PUNO": {"nivel": 2, "nota": "Conflictividad laboral registrada en reportes de conflictos sociales."}, "AMAZONAS": {"nivel": 1, "nota": "Presencia de medidas de protesta registradas en reportes de conflictividad."}, "SAN MARTIN": {"nivel": 1, "nota": "Presencia de medidas de protesta registradas en reportes de conflictividad."}}, "registros": [{"seccion": "Eventos AEP", "periodo": "Octubre 2020 (Reinicio: 26 oct.)", "region": "Nacional", "actor": "Bases nacionales FENUTSSA y colectivo 'Terceros Nunca Más'", "detalle": "Huelga Nacional Indefinida: nombramiento inmediato del personal CAS y locadores de servicios de primera línea, dotación de EPP y pago de bonos COVID-19 (contraparte: MINSA, MEF y PCM)."}, {"seccion": "Eventos AEP", "periodo": "Julio – Agosto 2021", "region": "Lima", "actor": "Dirigencia Nacional y bases regionales FENUTSSA", "detalle": "Movilizaciones y plantones en Lima (sedes MINSA/MEF) y capitales de región (DIRESA): instalación de mesas técnicas para nueva escala remunerativa, cambio de grupo ocupacional y presupuesto para nombramiento."}, {"seccion": "Eventos AEP", "periodo": "3 y 4 de noviembre de 2022", "region": "Nacional", "actor": "Bases regionales y federaciones departamentales FENUTSSA", "detalle": "Paro Nacional de 48 horas: cumplimiento del acta del 30 de junio de 2022, nueva escala salarial, aumento del presupuesto de Salud y nombramiento al 100% (contraparte: MINSA-MEF y Congreso)."}, {"seccion": "Eventos AEP", "periodo": "9 de febrero de 2023", "region": "Lambayeque", "actor": "Bases regionales FENUTSSA (Lambayeque, Lima, Sur) + CGTP y gremios estatales", "detalle": "Marchas y adhesión a paro: defensa de la negociación colectiva estatal y rechazo a la precarización laboral en contexto de crisis política."}, {"seccion": "Eventos AEP", "periodo": "Agosto de 2023", "region": "Piura", "actor": "9 bases sindicales FENUTSSA Región Piura", "detalle": "Huelga Regional Indefinida y plantones ante GORE y DIRESA Piura: cumplimiento de convenios colectivos previos, pago oportuno de incentivos (CAFAE), uniformes y mejoras laborales."}, {"seccion": "Eventos AEP", "periodo": "30 de mayo de 2024", "region": "Nacional", "actor": "FENUTSSA Nacional en articulación con CITE y CGTP", "detalle": "Paro Nacional Estatal de 24 horas: eliminación de topes presupuestales del MEF a la negociación colectiva, incrementos salariales y pase de CAS a régimen permanente."}, {"seccion": "Eventos AEP", "periodo": "19 y 20 de noviembre de 2024", "region": "Lima", "actor": "Bases FENUTSSA de institutos especializados, hospitales y DIRIS", "detalle": "Paro Nacional de 48 horas: inclusión de partidas en la Ley de Presupuesto 2025 para nombramiento, ascenso automático y bonos extraordinarios (contraparte: Congreso, MEF y MINSA)."}, {"seccion": "Eventos AEP", "periodo": "Marzo – Mayo 2025 (20 may.)", "region": "Cajamarca", "actor": "Bases metropolitanas (FERLIMA-FENUTSSA) y bases locales/regionales (Cutervo, Huarochirí)", "detalle": "Paro de 24 horas y plantones: cumplimiento de actas sectoriales, pago de bonificaciones pendientes, dotación de insumos médicos y nombramiento de contratados (contraparte: MINSA y GORE)."}, {"seccion": "Estrategia 2026–2027", "periodo": "Mes 1 – Mes 3 (Dic. 2026 – Feb. 2027)", "region": "Nacional", "actor": "Comité Ejecutivo Nacional, Comité de Incidencia, Secretaría General y Bases", "detalle": "Observatorio de cumplimiento de actas y Ley 2027; pliego de costeo 2027–2028; mesas técnicas con MINSA/MEF; cabildeo legislativo; mesas descentralizadas DIRESA/GORE y campaña 'Cuidar a quien cuida'."}], "actores": [{"actor": "MINSA", "tipo": "Estatal - sectorial", "rol": "Actor principal frente a las reivindicaciones laborales y económicas planteadas por FENUTSSA (Tabla 1); contraparte directa de actas y convenios.", "influencia": "Alto"}, {"actor": "FENUTSSA y sus bases regionales", "tipo": "Organización sindical (nacional y territorial)", "rol": "Representan y articulan las demandas de los trabajadores del sector salud (Tabla 1).", "influencia": "Alto"}, {"actor": "MEF", "tipo": "Estatal presupuestario", "rol": "Interviene en los aspectos económicos y presupuestarios vinculados con las propuestas laborales y fija topes a la negociación colectiva (Tabla 1).", "influencia": "Alto"}, {"actor": "SERVIR", "tipo": "Organismo técnico especializado", "rol": "Participa en los aspectos técnicos y normativos relacionados con la negociación colectiva y la gestión de recursos humanos (Tabla 1).", "influencia": "Alto"}, {"actor": "CGTP", "tipo": "Organización sindical - nacional", "rol": "Actor sindical secundario con capacidad de articulación y respaldo gremial (Tabla 1).", "influencia": "Medio"}, {"actor": "Defensoría del Pueblo", "tipo": "Organismo constitucional autónomo", "rol": "Puede contribuir a la supervisión de derechos y a la intermediación institucional (Tabla 1).", "influencia": "Medio"}, {"actor": "Viceministerio de Gobernanza Territorial (PCM)", "tipo": "Estatal (articulación institucional)", "rol": "Puede intervenir en la facilitación y seguimiento de espacios de diálogo (Tabla 1).", "influencia": "Medio"}], "riesgos": [{"riesgo": "Restricción fiscal: el MEF califica el presupuesto como 'conservador' y prioriza la austeridad.", "nivel": "Alto", "mitigacion": "Proponer una ruta costeada y gradual (de 20% a 30% anual), señalar fuentes y apoyarse en las autorizaciones ya incluidas en la Ley 2027."}, {"riesgo": "Rotación de autoridades: el MINSA tuvo varios cambios de ministro durante 2026.", "nivel": "Alto", "mitigacion": "Formalizar todo en actas firmadas, mantener contacto con los cuadros técnicos permanentes y entregar copia a la Defensoría."}, {"riesgo": "Incumplimiento o dilación de las actas por parte de las autoridades.", "nivel": "Alto", "mitigacion": "Observatorio con plazos escritos, escalamiento gradual y registro público del avance."}, {"riesgo": "Receso del Congreso entre diciembre y febrero (se reduce la ventana de cabildeo legislativo).", "nivel": "Medio", "mitigacion": "Concentrar el cabildeo en el Mes 1, usar la vía del decreto supremo y dejar la agenda lista para marzo."}, {"riesgo": "Estigmatización de los paros y saturación de la agenda sanitaria (El Niño y dengue).", "nivel": "Medio", "mitigacion": "Centrar el mensaje en el servicio, garantizar servicios mínimos y vincular el pedido a la respuesta a la emergencia."}, {"riesgo": "Disenso entre bases regionales o rupturas del diálogo local.", "nivel": "Medio", "mitigacion": "Vocería única, mandato claro de la asamblea nacional y comunicación interna periódica."}, {"riesgo": "Observaciones legales o topes de la negociación colectiva (Ley N.° 31188).", "nivel": "Medio", "mitigacion": "Asesoría legal permanente, redacción de propuestas con financiamiento y uso de precedentes de leyes de presupuesto anteriores."}, {"riesgo": "Capacidad técnica y de recursos limitada del gremio.", "nivel": "Bajo", "mitigacion": "Alianzas con la academia y distribución ordenada de tareas entre bases."}]};
+
+  document.getElementById("lista-resumen").innerHTML =
+    DATA.resumen.map(item => `<li>${item}</li>`).join("");
+
+  document.getElementById("kpi-container").innerHTML =
+    DATA.kpis.map(k => `
+      <div class="kpi-card" style="border-top-color:${k.color};">
+        <div class="kpi-val" style="color:${k.color};">${k.valor}</div>
+        <div class="kpi-lbl">${k.etiqueta}</div>
+      </div>
+    `).join("");
+
+  function badgeNivel(niv) {
+    const n = niv.toLowerCase();
+    if (n === "alto") return `<span class="pill-alto">ALTO</span>`;
+    if (n === "medio") return `<span class="pill-medio">MEDIO</span>`;
+    return `<span class="pill-bajo">BAJO</span>`;
+  }
+
+  document.getElementById("lista-actores").innerHTML =
+    DATA.actores.map(a => `
+      <div class="mini-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+          <strong style="color:#7f1d1d; font-size:13px;">${a.actor}</strong>
+          ${badgeNivel(a.influencia)}
+        </div>
+        <div style="font-size:11px; color:#92400e; font-weight:700; margin-bottom:3px;">${a.tipo}</div>
+        <div style="font-size:12px; color:#2b1212;">${a.rol}</div>
+      </div>
+    `).join("");
+
+  document.getElementById("lista-riesgos").innerHTML =
+    DATA.riesgos.map(r => `
+      <div class="mini-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+          <strong style="color:#7f1d1d; font-size:13px;">${r.riesgo}</strong>
+          ${badgeNivel(r.nivel)}
+        </div>
+        <div style="font-size:12px; color:#2b1212;"><strong>Mitigación:</strong> ${r.mitigacion}</div>
+      </div>
+    `).join("");
+
+  function renderEventos() {
+    const sec = document.getElementById("sel-seccion").value;
+    const q = document.getElementById("txt-buscar").value.trim().toLowerCase();
+    const reg = document.getElementById("sel-region").value;
+
+    const filtrados = DATA.registros.filter(ev => {
+      const okSec = (sec === "ALL") || (ev.seccion === sec);
+      const okReg = (reg === "ALL") || (ev.region.toLowerCase().includes(reg.toLowerCase()));
+      const texto = `${ev.periodo} ${ev.region} ${ev.actor} ${ev.detalle}`.toLowerCase();
+      const okQ = !q || texto.includes(q);
+      return okSec && okReg && okQ;
+    });
+
+    document.getElementById("contador-casos").innerText =
+      `Mostrando ${filtrados.length} de ${DATA.registros.length} registros`;
+
+    document.getElementById("lista-eventos").innerHTML = filtrados.length
+      ? filtrados.map(ev => `
+          <div class="event-item">
+            <div class="event-meta">[${ev.seccion}] · ${ev.periodo} · Región/Escala: ${ev.region}</div>
+            <div style="font-size:12px; font-weight:700; color:#7f1d1d; margin-bottom:3px;">Actor: ${ev.actor}</div>
+            <div class="event-desc">${ev.detalle}</div>
+          </div>
+        `).join("")
+      : `<p style="color:#7f1d1d; font-size:13px;">No hay resultados con los filtros seleccionados.</p>`;
+  }
+
+  function limpiarFiltros() {
+    document.getElementById("sel-seccion").value = "ALL";
+    document.getElementById("txt-buscar").value = "";
+    document.getElementById("sel-region").value = "ALL";
+    renderEventos();
+  }
+
+  document.getElementById("sel-seccion").addEventListener("change", renderEventos);
+  document.getElementById("txt-buscar").addEventListener("input", renderEventos);
+  document.getElementById("sel-region").addEventListener("change", renderEventos);
+  renderEventos();
+
+  const map = L.map("peru-map", { zoomControl: true, attributionControl: false }).setView([-9.19, -75.01], 5);
+
+  function getColor(nivel) {
+    if (nivel === 3) return "#991b1b";
+    if (nivel === 2) return "#dc2626";
+    if (nivel === 1) return "#f59e0b";
+    return "#fef08a";
+  }
+
+  fetch("https://raw.githubusercontent.com/juaneladio/peru-geojson/master/peru_departamental_simple.geojson")
+    .then(res => res.json())
+    .then(geojson => {
+      L.geoJson(geojson, {
+        style: feature => {
+          const nom = (feature.properties.NOMBDEP || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          const info = DATA.regiones_mencionadas[nom];
+          return {
+            fillColor: getColor(info ? info.nivel : 0),
+            weight: 1.2,
+            opacity: 1,
+            color: "#7f1d1d",
+            fillOpacity: 0.9
+          };
+        },
+        onEachFeature: (feature, layer) => {
+          const orig = feature.properties.NOMBDEP || "Región";
+          const norm = orig.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          const info = DATA.regiones_mencionadas[norm];
+          const detalle = info
+            ? `<b>${orig}</b><br/>${info.nota}`
+            : `<b>${orig}</b><br/>Sin mención territorial específica aislada en el documento.`;
+          layer.bindTooltip(detalle);
+          layer.on({
+            mouseover: e => e.target.setStyle({ weight: 2.5, color: "#fef08a" }),
+            mouseout: e => e.target.setStyle({ weight: 1.2, color: "#7f1d1d" }),
+            click: () => {
+              const sel = document.getElementById("sel-region");
+              for (let opt of sel.options) {
+                if (norm.includes(opt.value.toUpperCase())) {
+                  sel.value = opt.value;
+                  renderEventos();
+                }
+              }
+            }
+          });
+        }
+      }).addTo(map);
+    })
+    .catch(() => {
+      document.getElementById("peru-map").innerHTML =
+        "<div style='padding:20px;color:#7f1d1d;font-size:13px;font-weight:700;'>No se pudo cargar el mapa GeoJSON; revisa la conexión a internet en Colab.</div>";
+    });
+</script>
+</body>
+</html>
